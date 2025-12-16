@@ -1,0 +1,46 @@
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{    
+    "email" : "hoangle02@gmail.com",
+    "password" : "hoangle123"    
+}
+
+###
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{    
+    "email" : "hoangle04@gmail.com",
+    "password" : "hoangle123"    
+}
+
+###
+POST http://localhost:5000/api/categories
+Content-Type: application/json
+
+{    
+    "name" : "Máy giặt",
+    "slug" : "may-giat",
+    "description" : "Máy giặt khử tiếng ồn",
+    "parentId" : "1",
+    "image" : "https://example.com/images/tu-lanh.jpg"
+}
+
+###
+GET http://localhost:5000/api/categories
+
+###
+GET http://localhost:5000/api/categories/693fe351f79c2826cb4c0cdf
+
+###
+PUT http://localhost:5000/api/categories/693fe351f79c2826cb4c0cdf
+Content-Type: application/json
+
+{    
+    "name" : "Tủ lạnh updated lần 3",
+    "description" : "Tủ lạnh AI updated lần 3"
+}
+
+###
+DELETE http://localhost:5000/api/categories/693fe39ef79c2826cb4c0ce2
