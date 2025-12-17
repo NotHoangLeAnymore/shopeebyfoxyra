@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const multer = require("multer");
 const upload = require("../utils/upload");
+const authMiddleware  = require("../middlewares/auth.middleware");
 
 const {
   createCategory,
@@ -11,11 +12,11 @@ const {
   deleteCategory,
 } = require("../controllers/category.controller");
 
-router.post("/categories", upload.single("avatar"), createCategory);
-router.post("/categories", createCategory);
-router.get("/categories", getCategories);
-router.get("/categories/:id", getCategoryById);
-router.put("/categories/:id", updateCategory);
-router.delete("/categories/:id", deleteCategory);
+router.post("/", authMiddleware, upload.single("avatar"), createCategory);
+router.post("/", authMiddleware, createCategory);
+router.get("/", authMiddleware, getCategories);
+router.get("/:id", authMiddleware, getCategoryById);
+router.put("/:id", authMiddleware, updateCategory);
+router.delete("/:id", authMiddleware, deleteCategory);
 
 module.exports = router;

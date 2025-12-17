@@ -12,11 +12,11 @@ app.use(cors({ origin: true, credentials: true }));
 // app.use(morgan("dev"));
 app.use(express.json());
 app.use(cookieParser());
+app.use("/uploads", express.static("uploads"));
 
 // routes
 app.use("/api/auth", authRoutes);
-app.use("/api", categoryRoutes);
-app.use("/uploads", express.static("uploads"));
+app.use("/api/categories", categoryRoutes);
 app.use("/api/products", productRoutes);
 
 // simple health check

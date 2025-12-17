@@ -1,6 +1,6 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
-const JWT_ACCESS_TOKEN = require("../config/jwt");
+const { JWT_ACCESS_TOKEN } = require("../config/jwt");
 
 function authMiddleware(req, res, next) {
   const authHeader = req.headers.authorization;
@@ -15,8 +15,9 @@ function authMiddleware(req, res, next) {
     const decoded = jwt.verify(authToken, JWT_ACCESS_TOKEN);
     req.user = decoded;
 
-    if (!req.user.id)
+    if (!req.user.userId) {
       return res.status(401).json({ message: "Payload Token không hợp lệ" });
+    }
 
     next();
   } catch (error) {
