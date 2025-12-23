@@ -2,7 +2,7 @@ POST http://localhost:5000/api/auth/register
 Content-Type: application/json
 
 {    
-    "email" : "hoangle02@gmail.com",
+    "email" : "hoangle07@gmail.com",
     "password" : "hoangle123"    
 }
 
@@ -44,3 +44,14 @@ Content-Type: application/json
 
 ###
 DELETE http://localhost:5000/api/categories/693fe39ef79c2826cb4c0ce2
+
+###
+POST http://localhost:5000/api/cart/
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTQ5NmRmYzNiNGY3OTg0OWY1YmIyZmYiLCJpYXQiOjE3NjY0MTk5NjQsImV4cCI6MTc2NjQyMzU2NH0.cudOIrJT3cM7e4mKjH797h6a3UoJlQ0tgDQ1-Tz7_qM
+
+{    
+    "productId" : "6942cf92b571bb3460878f6a",
+    "variant" : "Màu đen - Size M",
+    "quantity" : 2    
+}

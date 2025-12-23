@@ -1,44 +1,9 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose from 'mongoose';
 
-export interface IOrderItem {
-    product: mongoose.Types.ObjectId;
-    name: string;
-    image: string;
-    variant?: string;
-    quantity: number;
-    price: number;
-    seller: mongoose.Types.ObjectId;
-}
+const { Schema } = mongoose;
 
-export interface IShippingAddress {
-    fullName: string;
-    phone: string;
-    address: string;
-    city: string;
-    district: string;
-    ward: string;
-}
-
-export interface IOrder extends Document {
-    orderNumber: string;
-    user: mongoose.Types.ObjectId;
-    items: IOrderItem[];
-    shippingAddress: IShippingAddress;
-    paymentMethod: 'cod' | 'card' | 'e-wallet';
-    paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded';
-    orderStatus: 'pending' | 'confirmed' | 'processing' | 'shipping' | 'delivered' | 'cancelled';
-    subtotal: number;
-    shippingFee: number;
-    totalAmount: number;
-    note?: string;
-    cancelReason?: string;
-    paidAt?: Date;
-    deliveredAt?: Date;
-    createdAt: Date;
-    updatedAt: Date;
-}
-
-const orderItemSchema = new Schema<IOrderItem>({
+/* ---------- Order Item Schema ---------- */
+const orderItemSchema = new Schema({
     product: {
         type: Schema.Types.ObjectId,
         ref: 'Product',
@@ -52,7 +17,9 @@ const orderItemSchema = new Schema<IOrderItem>({
         type: String,
         required: true,
     },
-    variant: String,
+    variant: {
+        type: String,
+    },
     quantity: {
         type: Number,
         required: true,
@@ -70,16 +37,36 @@ const orderItemSchema = new Schema<IOrderItem>({
     },
 });
 
-const shippingAddressSchema = new Schema<IShippingAddress>({
-    fullName: { type: String, required: true },
-    phone: { type: String, required: true },
-    address: { type: String, required: true },
-    city: { type: String, required: true },
-    district: { type: String, required: true },
-    ward: { type: String, required: true },
+/* ---------- Shipping Address Schema ---------- */
+const shippingAddressSchema = new Schema({
+    fullName: {
+        type: String,
+        required: true,
+    },
+    phone: {
+        type: String,
+        required: true,
+    },
+    address: {
+        type: String,
+        required: true,
+    },
+    city: {
+        type: String,
+        required: true,
+    },
+    district: {
+        type: String,
+        required: true,
+    },
+    ward: {
+        type: String,
+        required: true,
+    },
 });
 
-const orderSchema = new Schema<IOrder>(
+/* ---------- Order Schema ---------- */
+const orderSchema = new Schema(
     {
         orderNumber: {
             type: String,
@@ -97,7 +84,9 @@ const orderSchema = new Schema<IOrder>(
             type: [orderItemSchema],
             required: true,
             validate: {
-                validator: (v: IOrderItem[]) => v.length > 0,
+                validator: function (v) {
+                    return v.length > 0;
+                },
                 message: 'Order must have at least one item',
             },
         },
@@ -118,7 +107,14 @@ const orderSchema = new Schema<IOrder>(
         },
         orderStatus: {
             type: String,
-            enum: ['pending', 'confirmed', 'processing', 'shipping', 'delivered', 'cancelled'],
+            enum: [
+                'pending',
+                'confirmed',
+                'processing',
+                'shipping',
+                'delivered',
+                'cancelled',
+            ],
             default: 'pending',
             index: true,
         },
@@ -137,32 +133,44 @@ const orderSchema = new Schema<IOrder>(
             required: true,
             min: 0,
         },
-        note: String,
-        cancelReason: String,
-        paidAt: Date,
-        deliveredAt: Date,
+        note: {
+            type: String,
+        },
+        cancelReason: {
+            type: String,
+        },
+        paidAt: {
+            type: Date,
+        },
+        deliveredAt: {
+            type: Date,
+        },
     },
     {
         timestamps: true,
     }
 );
 
-// Generate order number before saving
-orderSchema.pre('save', async function (next) {
+/* ---------- Generate Order Number ---------- */
+orderSchema.pre('save', function (next) {
     if (!this.orderNumber) {
         const timestamp = Date.now().toString(36).toUpperCase();
-        const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+        const random = Math.random()
+            .toString(36)
+            .substring(2, 6)
+            .toUpperCase();
         this.orderNumber = `ORD-${timestamp}-${random}`;
     }
     next();
 });
 
-// Indexes for common queries
+/* ---------- Indexes ---------- */
 orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ orderStatus: 1, createdAt: -1 });
 orderSchema.index({ paymentStatus: 1 });
 orderSchema.index({ 'items.seller': 1, createdAt: -1 });
 
-const Order = mongoose.model<IOrder>('Order', orderSchema);
+/* ---------- Model ---------- */
+const Order = mongoose.model('Order', orderSchema);
 
 export default Order;
